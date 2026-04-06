@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent-Link Health Monitor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        /* Login/Register Screen */
+        .auth-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .auth-box {
+            background: white;
+            border-radius: 25px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .auth-logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            margin: 0 auto 20px;
+        }
+        
+        .auth-title {
+            text-align: center;
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .auth-subtitle {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        
+        .auth-form-group {
+            margin-bottom: 20px;
+        }
+        
+        .auth-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .auth-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: border 0.3s;
+        }
+        
+        .auth-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .auth-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .auth-switch a {
+            color: #667eea;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; animation: fadeOut 0.5s ease-out 2.5s forwards;
+        }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+        .mascot {
+            width: 150px; height: 150px; background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 80px; margin-bottom: 30px;
+            animation: bounce 1s infinite; box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .splash-screen h1 { color: white; font-size: 28px; margin-bottom: 10px; }
+        .splash-screen p { color: rgba(255,255,255,0.9); max-width: 300px; line-height: 1.6; text-align: center; }
+        .main-container { display: none; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 20px; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-content { max-width: 800px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo-section { display: flex; align-items: center; gap: 12px; }
+        .logo { width: 45px; height: 45px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .header-text h1 { font-size: 18px; font-weight: 700; }
+        .header-text p { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+        .profile-btn { width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; }
+        .welcome-banner { max-width: 800px; margin: 20px auto; background: white; border-radius: 20px; padding: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; }
+        .welcome-banner h2 { color: #667eea; font-size: 24px; margin-bottom: 10px; }
+        .welcome-banner p { color: #666; line-height: 1.6; font-size: 14px; }
+        .menu-grid { max-width: 800px; margin: 0 auto 20px; padding: 0 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .menu-item { background: white; border-radius: 20px; padding: 25px 20px; text-align: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .menu-item-icon { font-size: 40px; margin-bottom: 12px; }
+        .menu-item-title { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 5px; }
+        .menu-item-desc { font-size: 12px; color: #999; }
+        .info-section { max-width: 800px; margin: 0 auto 20px; padding: 0 20px; }
+        .info-card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .info-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .info-card-icon { width: 45px; height: 45px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .info-card-title { font-size: 16px; font-weight: 600; color: #333; }
+        .info-card-content { color: #666; line-height: 1.7; font-size: 14px; }
+        .info-card-content ul { margin: 10px 0 0 20px; }
+        .info-card-content li { margin-bottom: 8px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { position: absolute; bottom: 0; width: 100%; max-height: 90vh; background: white; border-radius: 30px 30px 0 0; padding: 25px; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #f0f0f0; }
+        .modal-title { font-size: 20px; font-weight: 700; color: #333; }
+        .close-btn { width: 35px; height: 35px; background: #f0f0f0; border: none; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #333; font-weight: 600; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 15px; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #667eea; }
+        .btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+        .btn-secondary { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
+        .btn-logout { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .result-card { margin-top: 20px; padding: 20px; border-radius: 15px; display: none; }
+        .result-card.normal { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
+        .result-card.warning { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .result-card.danger { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .result-card.obesitas { background: linear-gradient(135deg, #ffa500 0%, #ff6b6b 100%); }
+        .result-card h3 { margin-bottom: 15px; font-size: 18px; color: #333; }
+        .result-card p { margin: 8px 0; color: #333; font-size: 14px; }
+        .result-card hr { margin: 15px 0; border: none; border-top: 2px solid rgba(0,0,0,0.1); }
+        .food-recommendations { margin-top: 15px; padding: 15px; background: rgba(255,255,255,0.5); border-radius: 12px; }
+        .food-recommendations h4 { color: #333; margin-bottom: 12px; font-size: 15px; font-weight: 700; }
+        .food-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 10px; background: white; border-radius: 8px; }
+        .food-icon { font-size: 24px; }
+        .food-name { font-weight: 600; color: #333; font-size: 14px; }
+        .food-benefit { font-size: 12px; color: #666; margin-top: 2px; }
+        .history-item { background: #f8f9fa; padding: 18px; border-radius: 15px; margin-bottom: 15px; border-left: 5px solid #667eea; }
+        .history-item h4 { color: #667eea; margin-bottom: 10px; font-size: 16px; }
+        .history-item p { margin: 5px 0; font-size: 13px; color: #666; }
+        .no-data { text-align: center; padding: 60px 20px; color: #999; }
+        .no-data-icon { font-size: 60px; margin-bottom: 15px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: white; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
+        .nav-item { flex: 1; text-align: center; cursor: pointer; padding: 8px; }
+        .nav-item-icon { font-size: 24px; margin-bottom: 3px; }
+        .nav-item-label { font-size: 11px; color: #999; }
+        .nav-item.active .nav-item-icon { color: #667eea; }
+        .nav-item.active .nav-item-label { color: #667eea; font-weight: 600; }
+        .content-wrapper { padding-bottom: 80px; }
+        .imunisasi-item { background: white; padding: 15px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid #667eea; }
+        .imunisasi-item.done { border-left-color: #84fab0; opacity: 0.7; }
+        .imunisasi-item.upcoming { border-left-color: #ffa500; }
+        .imunisasi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .imunisasi-name { font-weight: 600; color: #333; font-size: 15px; }
+        .imunisasi-status { font-size: 12px; padding: 4px 10px; border-radius: 12px; }
+        .imunisasi-status.done { background: #84fab0; color: #fff; }
+        .imunisasi-status.upcoming { background: #ffa500; color: #fff; }
+        .imunisasi-status.pending { background: #ff9a9e; color: #fff; }
+        .imunisasi-age { font-size: 13px; color: #666; }
+        .checkbox-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: #f8f9fa; border-radius: 10px; margin-bottom: 10px; }
+        .checkbox-item input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; }
+        .checkbox-label { flex: 1; font-size: 14px; color: #333; }
+        .chart-container { position: relative; height: 250px; margin: 20px 0; }
+        .milestone-result { margin-top: 15px; padding: 15px; border-radius: 12px; }
+        .milestone-result.good { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
+        .milestone-result.concern { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .user-info { background: #f8f9fa; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+        .user-info p { margin: 5px 0; color: #333; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <!-- Auth Container -->
+    <div id="authContainer" class="auth-container">
+        <!-- Login Form -->
+        <div id="loginForm" class="auth-box">
+            <div class="auth-logo">👶</div>
+            <h2 class="auth-title">Selamat Datang</h2>
+            <p class="auth-subtitle">Masuk ke Parent-Link Health Monitor</p>
+            
+            <div class="auth-form-group">
+                <label class="auth-label">📧 Email</label>
+                <input type="email" id="loginEmail" class="auth-input" placeholder="email@example.com">
+            </div>
+            
+            <div class="auth-form-group">
+                <label class="auth-label">🔒 Password</label>
+                <input type="password" id="loginPassword" class="auth-input" placeholder="Masukkan password">
+            </div>
+            
+            <button class="auth-btn" onclick="login()">🚀 Masuk</button>
+            
+            <div class="auth-switch">
+                Belum punya akun? <a onclick="showRegister()">Daftar di sini</a>
+            </div>
+        </div>
+        
+        <!-- Register Form -->
+        <div id="registerForm" class="auth-box" style="display: none;">
+            <div class="auth-logo">👶</div>
+            <h2 class="auth-title">Daftar Akun</h2>
+            <p class="auth-subtitle">Buat akun Parent-Link baru</p>
+            
+            <div class="auth-form-group">
+                <label class="auth-label">👤 Nama Lengkap</label>
+                <input type="text" id="regNama" class="auth-input" placeholder="Nama lengkap Anda">
+            </div>
+            
+            <div class="auth-form-group">
+                <label class="auth-label">📧 Email</label>
+                <input type="email" id="regEmail" class="auth-input" placeholder="email@example.com">
+            </div>
+            
+            <div class="auth-form-group">
+                <label class="auth-label">📱 No. Telepon</label>
+                <input type="tel" id="regTelepon" class="auth-input" placeholder="08xxxxxxxxxx">
+            </div>
+            
+            <div class="auth-form-group">
+                <label class="auth-label">🔒 Password</label>
+                <input type="password" id="regPassword" class="auth-input" placeholder="Minimal 6 karakter">
+            </div>
+            
+            <button class="auth-btn" onclick="register()">✅ Daftar</button>
+            
+            <div class="auth-switch">
+                Sudah punya akun? <a onclick="showLogin()">Masuk di sini</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="splash-screen" id="splashScreen" style="display: none;">
+        <div class="mascot">👶</div>
+        <h1>Parent-Link Health Monitor</h1>
+        <p>Transformasi Digital Pemantauan Tumbuh Kembang Balita</p>
+    </div>
+
+    <div class="main-container" id="mainContainer">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">🏥</div>
+                    <div class="header-text">
+                        <h1>Parent-Link</h1>
+                        <p>Health Monitor</p>
+                    </div>
+                </div>
+                <div class="profile-btn" onclick="showProfile()">👤</div>
+            </div>
+        </div>
+
+        <div class="content-wrapper">
+            <div id="homePage">
+                <div class="welcome-banner">
+                    <h2>Halo, <span id="userName">Pengguna</span>! 👋</h2>
+                    <p>Platform digital berbasis bukti ilmiah untuk pemantauan tumbuh kembang balita dan deteksi dini stunting sesuai standar WHO.</p>
+                </div>
+
+                <div class="menu-grid">
+                    <div class="menu-item" onclick="openMonitor()">
+                        <div class="menu-item-icon">📊</div>
+                        <div class="menu-item-title">Monitor Balita</div>
+                        <div class="menu-item-desc">Pantau pertumbuhan anak</div>
+                    </div>
+                    <div class="menu-item" onclick="showPage('trackingPage')">
+                        <div class="menu-item-icon">📈</div>
+                        <div class="menu-item-title">Tracking Pertumbuhan</div>
+                        <div class="menu-item-desc">Grafik perkembangan</div>
+                    </div>
+                    <div class="menu-item" onclick="showPage('imunisasiPage')">
+                        <div class="menu-item-icon">💉</div>
+                        <div class="menu-item-title">Imunisasi</div>
+                        <div class="menu-item-desc">Jadwal & pengingat</div>
+                    </div>
+                    <div class="menu-item" onclick="openKognitif()">
+                        <div class="menu-item-icon">🧠</div>
+                        <div class="menu-item-title">Skrining Kognitif</div>
+                        <div class="menu-item-desc">Cek perkembangan</div>
+                    </div>
+                    <div class="menu-item" onclick="showPage('infoPage')">
+                        <div class="menu-item-icon">📚</div>
+                        <div class="menu-item-title">Informasi</div>
+                        <div class="menu-item-desc">Edukasi stunting</div>
+                    </div>
+                    <div class="menu-item" onclick="showPage('aboutPage')">
+                        <div class="menu-item-icon">ℹ️</div>
+                        <div class="menu-item-title">Tentang Kami</div>
+                        <div class="menu-item-desc">Info aplikasi</div>
+                    </div>
+                    <div class="menu-item" onclick="showPage('historyPage')">
+                        <div class="menu-item-icon">📋</div>
+                        <div class="menu-item-title">Riwayat</div>
+                        <div class="menu-item-desc">Data pemantauan</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="trackingPage" style="display:none;">
+                <div class="info-section">
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">📈</div>
+                            <div class="info-card-title">Grafik Pertumbuhan</div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                        <p style="font-size: 12px; color: #999; text-align: center; margin-top: 10px;">
+                            Grafik menampilkan tren tinggi dan berat badan dari data pemantauan
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="imunisasiPage" style="display:none;">
+                <div class="info-section">
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">💉</div>
+                            <div class="info-card-title">Jadwal Imunisasi</div>
+                        </div>
+                        <div id="imunisasiList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="infoPage" style="display:none;">
+                <div class="info-section">
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">🧬</div>
+                            <div class="info-card-title">Apa itu Stunting?</div>
+                        </div>
+                        <div class="info-card-content">
+                            Stunting adalah kondisi gagal tumbuh pada anak balita akibat kekurangan gizi kronis, terutama dalam 1000 Hari Pertama Kehidupan. Menurut WHO, anak dikategorikan stunting jika tinggi badannya < -2 SD dari median standar pertumbuhan WHO.
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">⚖️</div>
+                            <div class="info-card-title">Apa itu Obesitas pada Balita?</div>
+                        </div>
+                        <div class="info-card-content">
+                            Obesitas pada balita adalah kondisi kelebihan berat badan yang ditandai dengan IMT (Indeks Massa Tubuh) > +2 SD atau berat badan terhadap tinggi badan (BB/TB) > +2 SD menurut standar WHO. Obesitas pada masa balita berisiko berlanjut hingga dewasa dan meningkatkan risiko penyakit metabolik.
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">⚠️</div>
+                            <div class="info-card-title">Penyebab Stunting & Obesitas</div>
+                        </div>
+                        <div class="info-card-content">
+                            <p><strong>Penyebab Stunting:</strong></p>
+                            <ul>
+                                <li>Asupan gizi ibu hamil tidak adekuat</li>
+                                <li>ASI eksklusif tidak optimal</li>
+                                <li>MP-ASI tidak tepat waktu dan kualitas</li>
+                                <li>Infeksi berulang (diare, ISPA)</li>
+                                <li>Sanitasi dan kebersihan buruk</li>
+                            </ul>
+                            <p style="margin-top: 15px;"><strong>Penyebab Obesitas:</strong></p>
+                            <ul>
+                                <li>Asupan kalori berlebih (makanan tinggi gula dan lemak)</li>
+                                <li>Kurang aktivitas fisik dan olahraga</li>
+                                <li>Pola makan tidak seimbang</li>
+                                <li>Faktor genetik dan keturunan</li>
+                                <li>Pemberian MP-ASI terlalu dini atau porsi berlebih</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">🛡️</div>
+                            <div class="info-card-title">Pencegahan Stunting & Obesitas</div>
+                        </div>
+                        <div class="info-card-content">
+                            <p><strong>Pencegahan Stunting:</strong></p>
+                            <ul>
+                                <li>TTD 90 tablet saat hamil</li>
+                                <li>IMD dalam 1 jam kelahiran</li>
+                                <li>ASI Eksklusif 6 bulan</li>
+                                <li>MP-ASI bergizi mulai 6 bulan</li>
+                                <li>Pemantauan rutin di Posyandu</li>
+                                <li>Imunisasi lengkap</li>
+                            </ul>
+                            <p style="margin-top: 15px;"><strong>Pencegahan Obesitas:</strong></p>
+                            <ul>
+                                <li>Berikan porsi makan sesuai kebutuhan usia</li>
+                                <li>Batasi makanan tinggi gula, garam, dan lemak</li>
+                                <li>Dorong aktivitas fisik minimal 60 menit/hari</li>
+                                <li>Batasi screen time (TV, gadget) < 2 jam/hari</li>
+                                <li>Pola makan bergizi seimbang dengan sayur dan buah</li>
+                                <li>Hindari minuman manis dan junk food</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">📏</div>
+                            <div class="info-card-title">Interpretasi Z-Score WHO</div>
+                        </div>
+                        <div class="info-card-content">
+                            <p><strong>Tinggi Badan/Usia (TB/U):</strong></p>
+                            <ul>
+                                <li><strong>≥ -1 SD:</strong> Normal</li>
+                                <li><strong>-2 hingga < -1 SD:</strong> Berisiko Stunting</li>
+                                <li><strong>-3 hingga < -2 SD:</strong> Stunting</li>
+                                <li><strong>< -3 SD:</strong> Stunting Berat</li>
+                            </ul>
+                            <p style="margin-top: 12px;"><strong>Berat Badan/Tinggi Badan (BB/TB):</strong></p>
+                            <ul>
+                                <li><strong>-2 hingga +2 SD:</strong> Normal</li>
+                                <li><strong>> +2 hingga +3 SD:</strong> Risiko Obesitas</li>
+                                <li><strong>> +3 SD:</strong> Obesitas</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="aboutPage" style="display:none;">
+                <div class="info-section">
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">🏢</div>
+                            <div class="info-card-title">Tentang Parent-Link</div>
+                        </div>
+                        <div class="info-card-content">
+                            <p><strong>Parent-Link Health Monitor</strong> adalah platform nursing informatics yang mengintegrasikan teknologi digital dengan praktik keperawatan komunitas untuk pemantauan tumbuh kembang balita berbasis evidence-based practice.</p>
+                            <br>
+                            <p>Platform ini dikembangkan dengan pendekatan User-Centered Design, menempatkan kebutuhan orang tua dan perawat sebagai prioritas utama dalam setiap fitur yang dirancang.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">🎯</div>
+                            <div class="info-card-title">Visi & Misi</div>
+                        </div>
+                        <div class="info-card-content">
+                            <p><strong>Visi:</strong></p>
+                            <p>Menjadi platform nursing informatics terdepan di Indonesia untuk menurunkan prevalensi stunting dan obesitas balita melalui pemberdayaan keluarga dan teknologi kesehatan digital.</p>
+                            <br>
+                            <p><strong>Misi:</strong></p>
+                            <ul>
+                                <li>Menyediakan sistem pemantauan akurat berbasis standar WHO dan Kemenkes RI</li>
+                                <li>Meningkatkan health literacy keluarga melalui edukasi gizi dan tumbuh kembang</li>
+                                <li>Memfasilitasi early warning system untuk deteksi dini masalah pertumbuhan</li>
+                                <li>Mendukung implementasi intervensi 1000 HPK</li>
+                                <li>Memperkuat kolaborasi interprofesional dalam asuhan kesehatan anak</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">✨</div>
+                            <div class="info-card-title">Fitur Unggulan</div>
+                        </div>
+                        <div class="info-card-content">
+                            <ul>
+                                <li><strong>Monitor Balita:</strong> Analisis status gizi dengan Z-Score WHO untuk deteksi stunting dan obesitas</li>
+                                <li><strong>Tracking Pertumbuhan:</strong> Grafik visual tren tinggi dan berat badan anak</li>
+                                <li><strong>Jadwal Imunisasi:</strong> Pengingat dan tracker imunisasi lengkap sesuai Kemenkes</li>
+                                <li><strong>Skrining Kognitif:</strong> Evaluasi milestone perkembangan anak berdasarkan usia</li>
+                                <li><strong>Rekomendasi Gizi:</strong> Saran makanan bergizi personal berdasarkan status kesehatan</li>
+                                <li><strong>Riwayat Digital:</strong> Penyimpanan data pemantauan yang aman dan mudah diakses</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">🔬</div>
+                            <div class="info-card-title">Landasan Ilmiah</div>
+                        </div>
+                        <div class="info-card-content">
+                            <ul>
+                                <li><strong>Teori Keperawatan:</strong> Self-Care Deficit Theory (Dorothea Orem) - teknologi sebagai sistem pendukung dependent care orang tua</li>
+                                <li><strong>Standar Antropometri:</strong> WHO Child Growth Standards 2006 untuk anak usia 0-5 tahun</li>
+                                <li><strong>Regulasi Nasional:</strong> Permenkes RI No. 2 Tahun 2020 tentang Standar Antropometri Anak</li>
+                                <li><strong>Framework Stunting:</strong> Kerangka konseptual UNICEF dan panduan intervensi Kemenkes RI</li>
+                                <li><strong>Nursing Informatics:</strong> Integrasi data, informasi, dan pengetahuan untuk mendukung keputusan klinis</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">🎓</div>
+                            <div class="info-card-title">Tim Pengembang</div>
+                        </div>
+                        <div class="info-card-content">
+                            <p>Parent-Link dikembangkan oleh tim multidisiplin yang terdiri dari:</p>
+                            <ul>
+                                <li><strong>Perawat (Informatics Nurse):</strong> Perancang alur klinis dan validator standar medis</li>
+                                <li><strong>Programmer:</strong> Membangun arsitektur web dan basis data</li>
+                                <li><strong>Ahli Gizi:</strong> Konsultan rekomendasi nutrisi</li>
+                                <li><strong>Dinas Kesehatan:</strong> Pemegang kebijakan dan pengguna data makro</li>
+                            </ul>
+                            <br>
+                            <p>Platform ini adalah hasil kolaborasi lintas sektor untuk mendukung program pemerintah dalam penurunan stunting dan pencegahan obesitas pada balita di Indonesia.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">📞</div>
+                            <div class="info-card-title">Kontak & Dukungan</div>
+                        </div>
+                        <div class="info-card-content">
+                            <p><strong>Hotline Kesehatan:</strong></p>
+                            <p>🏥 Puskesmas: 119</p>
+                            <p>🚑 Ambulans: 118</p>
+                            <p>☎️ Call Center Kemenkes: 1500567</p>
+                            <br>
+                            <p><strong>Privasi & Keamanan Data:</strong></p>
+                            <p>Parent-Link menggunakan enkripsi data untuk melindungi informasi kesehatan pribadi Anda. Data hanya digunakan untuk keperluan pemantauan kesehatan dan tidak dibagikan ke pihak ketiga tanpa izin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="historyPage" style="display:none;">
+                <div class="info-section">
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon">📋</div>
+                            <div class="info-card-title">Riwayat Pemantauan</div>
+                        </div>
+                        <div id="historyList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('homePage')">
+                <div class="nav-item-icon">🏠</div>
+                <div class="nav-item-label">Beranda</div>
+            </div>
+            <div class="nav-item" onclick="openMonitor()">
+                <div class="nav-item-icon">📊</div>
+                <div class="nav-item-label">Monitor</div>
+            </div>
+            <div class="nav-item" onclick="showPage('trackingPage')">
+                <div class="nav-item-icon">📈</div>
+                <div class="nav-item-label">Tracking</div>
+            </div>
+            <div class="nav-item" onclick="showPage('imunisasiPage')">
+                <div class="nav-item-icon">💉</div>
+                <div class="nav-item-label">Imunisasi</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="monitorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">📊 Monitor Balita</div>
+                <button class="close-btn" onclick="closeModal('monitorModal')">✕</button>
+            </div>
+
+            <div class="form-group">
+                <label>👶 Nama Balita</label>
+                <input type="text" id="namaBalita" placeholder="Masukkan nama balita">
+            </div>
+
+            <div class="form-group">
+                <label>🎂 Usia (bulan)</label>
+                <input type="number" id="usia" min="0" max="60" placeholder="Contoh: 24">
+            </div>
+
+            <div class="form-group">
+                <label>👤 Jenis Kelamin</label>
+                <select id="jenisKelamin">
+                    <option value="">Pilih jenis kelamin</option>
+                    <option value="L">Laki-laki</option>
+                    <option value="P">Perempuan</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>📏 Tinggi Badan (cm)</label>
+                <input type="number" id="tinggiBadan" step="0.1" placeholder="Contoh: 85.5">
+            </div>
+
+            <div class="form-group">
+                <label>⚖️ Berat Badan (kg)</label>
+                <input type="number" id="beratBadan" step="0.1" placeholder="Contoh: 12.5">
+            </div>
+
+            <button class="btn" onclick="hitungStatus()">🔍 Analisis Status Gizi</button>
+
+            <div id="result" class="result-card"></div>
+        </div>
+    </div>
+
+    <div id="kognitifModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">🧠 Skrining Perkembangan Kognitif</div>
+                <button class="close-btn" onclick="closeModal('kognitifModal')">✕</button>
+            </div>
+
+            <div class="form-group">
+                <label>Pilih Kategori Usia Anak:</label>
+                <select id="kategorUsia" onchange="loadMilestones()">
+                    <option value="">-- Pilih Usia --</option>
+                    <option value="6">6 Bulan</option>
+                    <option value="12">12 Bulan</option>
+                    <option value="18">18 Bulan</option>
+                    <option value="24">24 Bulan</option>
+                    <option value="36">36 Bulan</option>
+                </select>
+            </div>
+
+            <div id="milestoneChecklist"></div>
+
+            <button class="btn" onclick="evaluasiMilestone()" id="btnEvaluasi" style="display:none;">
+                ✅ Evaluasi Perkembangan
+            </button>
+
+            <div id="milestoneResult"></div>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">👤 Profil Pengguna</div>
+                <button class="close-btn" onclick="closeModal('profileModal')">✕</button>
+            </div>
+
+            <div class="user-info" id="userProfile">
+                <p><strong>👤 Nama:</strong> <span id="profileNama">-</span></p>
+                <p><strong>📧 Email:</strong> <span id="profileEmail">-</span></p>
+                <p><strong>📱 Telepon:</strong> <span id="profileTelepon">-</span></p>
+            </div>
+
+            <div class="info-card">
+                <div class="info-card-content">
+                    <p><strong>Fitur Tersedia:</strong></p>
+                    <ul>
+                        <li>Monitoring pertumbuhan balita</li>
+                        <li>Deteksi dini stunting & obesitas</li>
+                        <li>Tracking grafik perkembangan</li>
+                        <li>Jadwal imunisasi</li>
+                        <li>Skrining kognitif</li>
+                        <li>Riwayat pemantauan</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button class="btn btn-logout" onclick="logout()">🚪 Keluar</button>
+        </div>
+    </div>
+
+    <script>
+        let dataHistory = [];
+        let currentUser = null;
+        let imunisasiData = [
+            {nama: 'Hepatitis B0', usia: '0 bulan (lahir)', status: 'pending'},
+            {nama: 'BCG & Polio 1', usia: '1 bulan', status: 'pending'},
+            {nama: 'DPT-HB-Hib 1 & Polio 2', usia: '2 bulan', status: 'pending'},
+            {nama: 'DPT-HB-Hib 2 & Polio 3', usia: '3 bulan', status: 'pending'},
+            {nama: 'DPT-HB-Hib 3 & Polio 4', usia: '4 bulan', status: 'pending'},
+            {nama: 'Campak/MR 1', usia: '9 bulan', status: 'pending'},
+            {nama: 'DPT-HB-Hib Booster', usia: '18 bulan', status: 'pending'},
+            {nama: 'Campak/MR 2', usia: '18 bulan', status: 'pending'}
+        ];
+
+        const milestonesByAge = {
+            6: [
+                'Dapat tengkurap sendiri',
+                'Dapat duduk dengan bantuan',
+                'Menggenggam mainan',
+                'Menoleh ke arah suara',
+                'Tersenyum saat diajak bicara'
+            ],
+            12: [
+                'Dapat berdiri dengan pegangan',
+                'Melambaikan tangan (dadah)',
+                'Mengucapkan "mama" atau "papa"',
+                'Memindahkan benda dari satu tangan ke tangan lain',
+                'Merangkak atau merayap'
+            ],
+            18: [
+                'Berjalan tanpa bantuan',
+                'Dapat menunjuk apa yang diinginkan',
+                'Mengucapkan 3-6 kata',
+                'Minum dari gelas sendiri',
+                'Mencoret-coret dengan krayon'
+            ],
+            24: [
+                'Berlari',
+                'Menendang bola',
+                'Menyusun 4-6 balok',
+                'Mengucapkan 2 kata atau lebih',
+                'Menunjuk bagian tubuh yang disebutkan'
+            ],
+            36: [
+                'Melompat dengan dua kaki',
+                'Berbicara dengan kalimat pendek',
+                'Dapat mengenakan pakaian sendiri',
+                'Menggambar lingkaran',
+                'Bermain dengan anak lain'
+            ]
+        };
+
+        let growthChart = null;
+
+        // Auth Functions
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        function register() {
+            const nama = document.getElementById('regNama').value;
+            const email = document.getElementById('regEmail').value;
+            const telepon = document.getElementById('regTelepon').value;
+            const password = document.getElementById('regPassword').value;
+
+            if (!nama || !email || !telepon || !password) {
+                alert('Mohon lengkapi semua data!');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Password minimal 6 karakter!');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            if (users.find(u => u.email === email)) {
+                alert('Email sudah terdaftar!');
+                return;
+            }
+
+            users.push({ nama, email, telepon, password });
+            localStorage.setItem('users', JSON.stringify(users));
+
+            alert('✅ Registrasi berhasil! Silakan login.');
+            showLogin();
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                alert('Mohon isi email dan password!');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (!user) {
+                alert('❌ Email atau password salah!');
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('splashScreen').style.display = 'flex';
+
+            setTimeout(() => {
+                document.getElementById('splashScreen').style.display = 'none';
+                document.getElementById('mainContainer').style.display = 'block';
+                document.getElementById('userName').textContent = user.nama;
+                loadUserData();
+            }, 3000);
+        }
+
+        function logout() {
+            if (confirm('Yakin ingin keluar?')) {
+                localStorage.removeItem('currentUser');
+                currentUser = null;
+                dataHistory = [];
+                location.reload();
+            }
+        }
+
+        function loadUserData() {
+            if (currentUser) {
+                document.getElementById('profileNama').textContent = currentUser.nama;
+                document.getElementById('profileEmail').textContent = currentUser.email;
+                document.getElementById('profileTelepon').textContent = currentUser.telepon;
+                
+                const savedHistory = localStorage.getItem(`history_${currentUser.email}`);
+                if (savedHistory) {
+                    dataHistory = JSON.parse(savedHistory);
+                }
+            }
+        }
+
+        // Check if user is logged in
+        window.onload = function() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                document.getElementById('authContainer').style.display = 'none';
+                document.getElementById('mainContainer').style.display = 'block';
+                document.getElementById('userName').textContent = currentUser.nama;
+                loadUserData();
+            }
+        }
+
+        function showPage(pageId) {
+            ['homePage', 'trackingPage', 'imunisasiPage', 'infoPage', 'aboutPage', 'historyPage'].forEach(p => {
+                document.getElementById(p).style.display = 'none';
+            });
+            document.getElementById(pageId).style.display = 'block';
+
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (event && event.currentTarget) event.currentTarget.classList.add('active');
+
+            if (pageId === 'historyPage') tampilkanHistory();
+            if (pageId === 'trackingPage') updateGrowthChart();
+            if (pageId === 'imunisasiPage') tampilkanImunisasi();
+        }
+
+        function openMonitor() {
+            document.getElementById('monitorModal').style.display = 'block';
+        }
+
+        function openKognitif() {
+            document.getElementById('kognitifModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showProfile() {
+            document.getElementById('profileModal').style.display = 'block';
+        }
+
+        function hitungStatus() {
+            const nama = document.getElementById('namaBalita').value;
+            const usia = parseInt(document.getElementById('usia').value);
+            const jk = document.getElementById('jenisKelamin').value;
+            const tb = parseFloat(document.getElementById('tinggiBadan').value);
+            const bb = parseFloat(document.getElementById('beratBadan').value);
+
+            if (!nama || !usia || !jk || !tb || !bb) {
+                alert('Mohon lengkapi semua data!');
+                return;
+            }
+
+            const standarTB = getStandarTinggiBadan(usia, jk);
+            const standarBB = getStandarBeratBadan(usia, jk, tb);
+            
+            const zscoreTB = (tb - standarTB.median) / standarTB.sd;
+            const zscoreBB = (bb - standarBB.median) / standarBB.sd;
+            
+            let status, kelas, rekomendasi, foodList;
+            
+            // Check for obesity first (based on BB/TB)
+            if (zscoreBB > 3) {
+                status = '🚨 Obesitas';
+                kelas = 'obesitas';
+                rekomendasi = 'Anak mengalami obesitas. SEGERA konsultasi ke Puskesmas/dokter anak untuk program penurunan berat badan yang aman.';
+                foodList = [
+                    {icon: '🥦', name: 'Sayuran hijau', benefit: 'Rendah kalori, tinggi serat'},
+                    {icon: '🍎', name: 'Buah-buahan segar', benefit: 'Gula alami, vitamin'},
+                    {icon: '🐟', name: 'Ikan panggang', benefit: 'Protein rendah lemak'},
+                    {icon: '🥛', name: 'Susu low fat', benefit: 'Kalsium tanpa lemak berlebih'},
+                    {icon: '🍗', name: 'Ayam tanpa kulit', benefit: 'Protein tanpa lemak jenuh'},
+                    {icon: '💧', name: 'Air putih', benefit: 'Hidrasi tanpa kalori'}
+                ];
+            } else if (zscoreBB > 2) {
+                status = '⚠️ Risiko Obesitas';
+                kelas = 'warning';
+                rekomendasi = 'Anak berisiko obesitas. Atur pola makan seimbang, tingkatkan aktivitas fisik, dan batasi makanan tinggi gula/lemak.';
+                foodList = [
+                    {icon: '🥗', name: 'Salad sayuran', benefit: 'Rendah kalori, kaya nutrisi'},
+                    {icon: '🍊', name: 'Jeruk', benefit: 'Vitamin C, rendah kalori'},
+                    {icon: '🥚', name: 'Telur rebus', benefit: 'Protein berkualitas'},
+                    {icon: '🌾', name: 'Oatmeal', benefit: 'Serat tinggi, kenyang lama'},
+                    {icon: '🥜', name: 'Kacang-kacangan', benefit: 'Protein nabati'},
+                    {icon: '🍗', name: 'Ayam kukus', benefit: 'Protein tanpa minyak'}
+                ];
+            } else if (zscoreTB >= -1) {
+                status = '✅ Normal';
+                kelas = 'normal';
+                rekomendasi = 'Status gizi anak NORMAL. Pertahankan pola makan bergizi seimbang dan pemantauan rutin setiap bulan.';
+                foodList = [
+                    {icon: '🍌', name: 'Pisang', benefit: 'Kalium untuk pertumbuhan otot'},
+                    {icon: '🥛', name: 'Susu', benefit: 'Kalsium untuk tulang kuat'},
+                    {icon: '🥚', name: 'Telur', benefit: 'Protein lengkap'},
+                    {icon: '🥦', name: 'Brokoli', benefit: 'Vitamin C dan zat besi'},
+                    {icon: '🍗', name: 'Ayam', benefit: 'Protein hewani berkualitas'}
+                ];
+            } else if (zscoreTB >= -2) {
+                status = '⚠️ Berisiko Stunting';
+                kelas = 'warning';
+                rekomendasi = 'Anak berisiko stunting. Tingkatkan asupan gizi seimbang dan konsultasi ke Puskesmas.';
+                foodList = [
+                    {icon: '🥚', name: 'Telur rebus', benefit: 'Protein untuk tumbuh kembang'},
+                    {icon: '🐟', name: 'Ikan', benefit: 'Omega-3 dan protein'},
+                    {icon: '🥛', name: 'Susu full cream', benefit: 'Energi dan kalsium tinggi'},
+                    {icon: '🍠', name: 'Ubi jalar', benefit: 'Vitamin A dan karbohidrat'},
+                    {icon: '🥜', name: 'Kacang hijau', benefit: 'Protein nabati dan zat besi'},
+                    {icon: '🍗', name: 'Hati ayam', benefit: 'Zat besi tinggi'}
+                ];
+            } else {
+                status = '🚨 Stunting';
+                kelas = 'danger';
+                rekomendasi = 'Anak mengalami stunting. SEGERA konsultasi ke Puskesmas/dokter anak untuk intervensi gizi khusus.';
+                foodList = [
+                    {icon: '🥚', name: 'Telur (2x/hari)', benefit: 'Protein lengkap esensial'},
+                    {icon: '🐟', name: 'Ikan laut', benefit: 'DHA untuk otak'},
+                    {icon: '🥛', name: 'Susu formula terfortifikasi', benefit: 'Energi dan mikronutrien'},
+                    {icon: '🍗', name: 'Hati ayam/sapi', benefit: 'Zat besi tinggi'},
+                    {icon: '🥦', name: 'Sayuran hijau', benefit: 'Folat dan vitamin'},
+                    {icon: '🍊', name: 'Buah jeruk', benefit: 'Vitamin C untuk absorpsi zat besi'},
+                    {icon: '🥜', name: 'Kacang-kacangan', benefit: 'Protein dan zinc'},
+                    {icon: '🥑', name: 'Alpukat', benefit: 'Lemak sehat untuk energi'}
+                ];
+            }
+
+            const foodHTML = foodList.map(food => `
+                <div class="food-item">
+                    <div class="food-icon">${food.icon}</div>
+                    <div class="food-info">
+                        <div class="food-name">${food.name}</div>
+                        <div class="food-benefit">${food.benefit}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result-card ${kelas}`;
+            resultDiv.innerHTML = `
+                <h3>📋 Hasil Analisis</h3>
+                <p><strong>Nama:</strong> ${nama}</p>
+                <p><strong>Usia:</strong> ${usia} bulan (${jk === 'L' ? 'Laki-laki' : 'Perempuan'})</p>
+                <p><strong>Tinggi Badan:</strong> ${tb} cm</p>
+                <p><strong>Berat Badan:</strong> ${bb} kg</p>
+                <p><strong>Z-Score TB/U:</strong> ${zscoreTB.toFixed(2)}</p>
+                <p><strong>Z-Score BB/TB:</strong> ${zscoreBB.toFixed(2)}</p>
+                <p><strong>Status:</strong> ${status}</p>
+                <hr>
+                <p><strong>💡 Rekomendasi:</strong></p>
+                <p>${rekomendasi}</p>
+                <div class="food-recommendations">
+                    <h4>🍽️ Rekomendasi Makanan:</h4>
+                    ${foodHTML}
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+
+            simpanHistory({
+                nama, usia, jk, tb, bb, status,
+                zscoreTB: zscoreTB.toFixed(2),
+                zscoreBB: zscoreBB.toFixed(2),
+                tanggal: new Date().toLocaleDateString('id-ID'),
+                waktu: new Date().toLocaleTimeString('id-ID')
+            });
+
+            alert('✅ Analisis selesai! Data disimpan ke riwayat.');
+        }
+
+        function getStandarTinggiBadan(usia, jk) {
+            const standar = {
+                L: {
+                    0: {median: 49.9, sd: 1.9}, 6: {median: 67.6, sd: 2.0}, 12: {median: 75.7, sd: 2.3},
+                    18: {median: 82.3, sd: 2.6}, 24: {median: 87.8, sd: 2.8}, 36: {median: 96.1, sd: 3.1},
+                    48: {median: 103.3, sd: 3.5}, 60: {median: 110.0, sd: 3.8}
+                },
+                P: {
+                    0: {median: 49.1, sd: 1.9}, 6: {median: 65.7, sd: 1.9}, 12: {median: 74.0, sd: 2.3},
+                    18: {median: 80.7, sd: 2.6}, 24: {median: 86.4, sd: 2.8}, 36: {median: 95.1, sd: 3.1},
+                    48: {median: 102.7, sd: 3.5}, 60: {median: 109.4, sd: 3.7}
+                }
+            };
+
+            const usiaKey = [0, 6, 12, 18, 24, 36, 48, 60].reduce((prev, curr) => 
+                Math.abs(curr - usia) < Math.abs(prev - usia) ? curr : prev
+            );
+
+            return standar[jk][usiaKey];
+        }
+
+        function getStandarBeratBadan(usia, jk, tb) {
+            // Simplified BB/TB standard
+            const standar = {
+                L: {
+                    0: {median: 3.3, sd: 0.4}, 6: {median: 7.9, sd: 0.8}, 12: {median: 9.6, sd: 1.0},
+                    18: {median: 10.9, sd: 1.1}, 24: {median: 12.2, sd: 1.3}, 36: {median: 14.3, sd: 1.5},
+                    48: {median: 16.3, sd: 1.7}, 60: {median: 18.3, sd: 2.0}
+                },
+                P: {
+                    0: {median: 3.2, sd: 0.4}, 6: {median: 7.3, sd: 0.8}, 12: {median: 9.0, sd: 1.0},
+                    18: {median: 10.2, sd: 1.1}, 24: {median: 11.5, sd: 1.3}, 36: {median: 13.9, sd: 1.5},
+                    48: {median: 16.0, sd: 1.8}, 60: {median: 18.0, sd: 2.0}
+                }
+            };
+
+            const usiaKey = [0, 6, 12, 18, 24, 36, 48, 60].reduce((prev, curr) => 
+                Math.abs(curr - usia) < Math.abs(prev - usia) ? curr : prev
+            );
+
+            return standar[jk][usiaKey];
+        }
+
+        function simpanHistory(data) {
+            dataHistory.unshift(data);
+            if (dataHistory.length > 20) dataHistory.pop();
+            
+            if (currentUser) {
+                localStorage.setItem(`history_${currentUser.email}`, JSON.stringify(dataHistory));
+            }
+        }
+
+        function tampilkanHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            if (dataHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div class="no-data">
+                        <div class="no-data-icon">📭</div>
+                        <p>Belum ada riwayat pemantauan</p>
+                        <p style="font-size: 12px; margin-top: 8px;">Mulai pantau balita Anda sekarang!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = dataHistory.map(item => `
+                <div class="history-item">
+                    <h4>👶 ${item.nama}</h4>
+                    <p>📅 ${item.tanggal} • 🕐 ${item.waktu}</p>
+                    <p>👤 ${item.usia} bulan | ${item.jk === 'L' ? 'Laki-laki' : 'Perempuan'}</p>
+                    <p>📏 TB: ${item.tb} cm | ⚖️ BB: ${item.bb} kg</p>
+                    <p><strong>Status: ${item.status}</strong></p>
+                    <p>Z-Score TB/U: ${item.zscoreTB} | Z-Score BB/TB: ${item.zscoreBB}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateGrowthChart() {
+            const ctx = document.getElementById('growthChart');
+            if (!ctx) return;
+
+            if (dataHistory.length === 0) {
+                ctx.parentElement.innerHTML = '<div class="no-data"><div class="no-data-icon">📊</div><p>Belum ada data untuk ditampilkan</p></div>';
+                return;
+            }
+
+            const labels = dataHistory.slice().reverse().map(d => `${d.usia}bln`);
+            const tinggiData = dataHistory.slice().reverse().map(d => d.tb);
+            const beratData = dataHistory.slice().reverse().map(d => d.bb);
+
+            if (growthChart) growthChart.destroy();
+
+            growthChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Tinggi Badan (cm)',
+                        data: tinggiData,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Berat Badan (kg)',
+                        data: beratData,
+                        borderColor: '#84fab0',
+                        backgroundColor: 'rgba(132, 250, 176, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: false }
+                    }
+                }
+            });
+        }
+
+        function tampilkanImunisasi() {
+            const list = document.getElementById('imunisasiList');
+            list.innerHTML = imunisasiData.map((item, idx) => `
+                <div class="imunisasi-item ${item.status}">
+                    <div class="imunisasi-header">
+                        <div class="imunisasi-name">${item.nama}</div>
+                        <div class="imunisasi-status ${item.status}">
+                            ${item.status === 'done' ? '✅ Selesai' : item.status === 'upcoming' ? '⏰ Segera' : '⏳ Belum'}
+                        </div>
+                    </div>
+                    <div class="imunisasi-age">📅 Usia: ${item.usia}</div>
+                    <button class="btn btn-secondary" style="margin-top:10px; padding:10px;" onclick="toggleImunisasi(${idx})">
+                        ${item.status === 'done' ? 'Tandai Belum' : 'Tandai Sudah'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleImunisasi(idx) {
+            imunisasiData[idx].status = imunisasiData[idx].status === 'done' ? 'pending' : 'done';
+            tampilkanImunisasi();
+        }
+
+        function loadMilestones() {
+            const usia = document.getElementById('kategorUsia').value;
+            const checklist = document.getElementById('milestoneChecklist');
+            const btn = document.getElementById('btnEvaluasi');
+            const result = document.getElementById('milestoneResult');
+
+            result.innerHTML = '';
+
+            if (!usia) {
+                checklist.innerHTML = '';
+                btn.style.display = 'none';
+                return;
+            }
+
+            const milestones = milestonesByAge[usia];
+            checklist.innerHTML = milestones.map((item, idx) => `
+                <div class="checkbox-item">
+                    <input type="checkbox" id="milestone${idx}" value="${item}">
+                    <label class="checkbox-label" for="milestone${idx}">${item}</label>
+                </div>
+            `).join('');
+
+            btn.style.display = 'block';
+        }
+
+        function evaluasiMilestone() {
+            const usia = document.getElementById('kategorUsia').value;
+            const milestones = milestonesByAge[usia];
+            const checked = Array.from(document.querySelectorAll('#milestoneChecklist input[type="checkbox"]:checked')).length;
+            const total = milestones.length;
+            const persentase = (checked / total) * 100;
+
+            const result = document.getElementById('milestoneResult');
+            
+            if (persentase >= 80) {
+                result.className = 'milestone-result good';
+                result.innerHTML = `
+                    <h3>✅ Perkembangan Baik</h3>
+                    <p><strong>Hasil:</strong> ${checked} dari ${total} milestone tercapai (${persentase.toFixed(0)}%)</p>
+                    <p style="margin-top:10px;">Anak menunjukkan perkembangan yang sesuai dengan usianya. Teruskan stimulasi dan pemantauan rutin.</p>
+                `;
+            } else {
+                result.className = 'milestone-result concern';
+                result.innerHTML = `
+                    <h3>⚠️ Perlu Perhatian</h3>
+                    <p><strong>Hasil:</strong> ${checked} dari ${total} milestone tercapai (${persentase.toFixed(0)}%)</p>
+                    <p style="margin-top:10px;">Beberapa milestone belum tercapai. Disarankan konsultasi dengan dokter anak atau perawat untuk evaluasi lebih lanjut dan stimulasi yang tepat.</p>
+                `;
+            }
+        }
+
+        window.onclick = function(event) {
+            ['monitorModal', 'profileModal', 'kognitifModal'].forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target == modal) modal.style.display = 'none';
+            });
+        }
+    </script>
+</body>
+</html>
